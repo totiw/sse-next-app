@@ -20,8 +20,7 @@ type CurrentUsersData = {
   userId: string;
 };
 
-const HOST = process.env.NEXT_PUBLIC_HOST;
-const PORT = process.env.NEXT_PUBLIC_PORT;
+const SSE_URL = process.env.NEXT_PUBLIC_SSE_URL;
 
 export default function Notification() {
   const [connectionStatus, setConnectionStatus] = useState<"connecting" | "connected" | "reconnecting">("connecting");
@@ -33,7 +32,7 @@ export default function Notification() {
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
-      const response = await fetch(`http://${HOST}:${PORT}/notify`, {
+      const response = await fetch(`${SSE_URL}/notify`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -51,7 +50,7 @@ export default function Notification() {
   };
 
   useEffect(() => {
-    const eventSource = new EventSource(`http://${HOST}:${PORT}/events`);
+    const eventSource = new EventSource(`${SSE_URL}/events`);
 
     eventSource.onmessage = (event) => {
       const data = JSON.parse(event.data);
@@ -97,8 +96,8 @@ export default function Notification() {
               (notification.userId === currentUsers?.userId ? " bg-blue-200 self-end" : " bg-gray-100 self-start")
             }
           >
-            <span>{notification?.userId ?? "Unknown User"}</span>
-            <p>{notification.message}</p>
+            <span className="font-bold">{notification?.userId ?? "Unknown User"}</span>
+            <p className="w-full break-all">{notification.message}</p>
             <small className="self-end">{new Date(notification.createdAt).toLocaleTimeString()}</small>
           </div>
         ))}
